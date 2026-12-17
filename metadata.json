@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Air",
+  "description": "Empty-leg private jet charter hub with direct Part 135 operator dispatch confirmation and AI route verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

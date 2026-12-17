@@ -1,0 +1,263 @@
+{
+  "entities": {
+    "EmptyLeg": {
+      "title": "EmptyLeg",
+      "description": "A repositioning private jet flight segment published by a Part 135 operator.",
+      "type": "object",
+      "properties": {
+        "operatorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "operatorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "operatorCertificate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "tailNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 14,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "aircraftModel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Light", "Midsize", "Super-Midsize", "Heavy", "Ultra-Long-Range"]
+        },
+        "originIcao": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[A-Z0-9]{4}$"
+        },
+        "originCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "originFbo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "destinationIcao": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[A-Z0-9]{4}$"
+        },
+        "destinationCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "destinationFbo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "departureIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "flightHours": {
+          "type": "number"
+        },
+        "seatsAvailable": {
+          "type": "integer"
+        },
+        "rangeNm": {
+          "type": "integer"
+        },
+        "minRunwayFt": {
+          "type": "integer"
+        },
+        "emptyLegPriceUsd": {
+          "type": "number"
+        },
+        "standardCharterPriceUsd": {
+          "type": "number"
+        },
+        "primaryLegStatus": {
+          "type": "string",
+          "enum": ["Locked", "In-Flight", "Provisional"]
+        },
+        "availabilityStatus": {
+          "type": "string",
+          "enum": ["Open", "Hold Placed", "Dispatched"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "operatorUid",
+        "operatorName",
+        "operatorCertificate",
+        "tailNumber",
+        "aircraftModel",
+        "category",
+        "originIcao",
+        "originCity",
+        "originFbo",
+        "destinationIcao",
+        "destinationCity",
+        "destinationFbo",
+        "departureIso",
+        "flightHours",
+        "seatsAvailable",
+        "rangeNm",
+        "minRunwayFt",
+        "emptyLegPriceUsd",
+        "standardCharterPriceUsd",
+        "primaryLegStatus",
+        "availabilityStatus",
+        "imageUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CharterRequest": {
+      "title": "CharterRequest",
+      "description": "A traveler provisional hold and operator dispatch confirmation record for an empty leg.",
+      "type": "object",
+      "properties": {
+        "legId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "operatorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "travelerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "travelerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "travelerEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "passengerCount": {
+          "type": "integer"
+        },
+        "specialNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "tailNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 14,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "routeLabel": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 60
+        },
+        "quotedPriceUsd": {
+          "type": "number"
+        },
+        "bookingType": {
+          "type": "string",
+          "enum": ["Full Aircraft", "Seat Share"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Dispatch", "Confirmed & Tail Released", "Declined", "Cancelled"]
+        },
+        "tailReleaseCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "legId",
+        "operatorUid",
+        "travelerUid",
+        "travelerName",
+        "travelerEmail",
+        "passengerCount",
+        "specialNotes",
+        "tailNumber",
+        "routeLabel",
+        "quotedPriceUsd",
+        "bookingType",
+        "status",
+        "tailReleaseCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Platform dispatch administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/empty_legs/{legId}": {
+      "schema": { "$ref": "#/entities/EmptyLeg" },
+      "description": "Published private jet empty-leg inventory managed by operators."
+    },
+    "/charter_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/CharterRequest" },
+      "description": "Traveler provisional holds and operator dispatch confirmations containing PII restricted to participants."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Dispatch administrator allowlist."
+    }
+  }
+}

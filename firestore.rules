@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection check doc used by startup validation
+    match /test/connection {
+      allow get: if true;
+      allow write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'alitalhas2011@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmptyLeg(data) {
+      return data.keys().hasAll([
+        'operatorUid', 'operatorName', 'operatorCertificate', 'tailNumber',
+        'aircraftModel', 'category', 'originIcao', 'originCity', 'originFbo',
+        'destinationIcao', 'destinationCity', 'destinationFbo', 'departureIso',
+        'flightHours', 'seatsAvailable', 'rangeNm', 'minRunwayFt',
+        'emptyLegPriceUsd', 'standardCharterPriceUsd', 'primaryLegStatus',
+        'availabilityStatus', 'imageUrl', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'operatorUid', 'operatorName', 'operatorCertificate', 'tailNumber',
+        'aircraftModel', 'category', 'originIcao', 'originCity', 'originFbo',
+        'destinationIcao', 'destinationCity', 'destinationFbo', 'departureIso',
+        'flightHours', 'seatsAvailable', 'rangeNm', 'minRunwayFt',
+        'emptyLegPriceUsd', 'standardCharterPriceUsd', 'primaryLegStatus',
+        'availabilityStatus', 'imageUrl', 'createdAt', 'updatedAt'
+      ])
+      && data.operatorUid is string && data.operatorUid.size() >= 1 && data.operatorUid.size() <= 128 && data.operatorUid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.operatorName is string && data.operatorName.size() >= 2 && data.operatorName.size() <= 100
+      && data.operatorCertificate is string && data.operatorCertificate.size() >= 3 && data.operatorCertificate.size() <= 40
+      && data.tailNumber is string && data.tailNumber.size() >= 2 && data.tailNumber.size() <= 14 && data.tailNumber.matches('^[A-Z0-9\\-]+$')
+      && data.aircraftModel is string && data.aircraftModel.size() >= 2 && data.aircraftModel.size() <= 80
+      && data.category in ['Light', 'Midsize', 'Super-Midsize', 'Heavy', 'Ultra-Long-Range']
+      && data.originIcao is string && data.originIcao.size() == 4 && data.originIcao.matches('^[A-Z0-9]{4}$')
+      && data.originCity is string && data.originCity.size() >= 2 && data.originCity.size() <= 80
+      && data.originFbo is string && data.originFbo.size() >= 2 && data.originFbo.size() <= 100
+      && data.destinationIcao is string && data.destinationIcao.size() == 4 && data.destinationIcao.matches('^[A-Z0-9]{4}$')
+      && data.destinationCity is string && data.destinationCity.size() >= 2 && data.destinationCity.size() <= 80
+      && data.destinationFbo is string && data.destinationFbo.size() >= 2 && data.destinationFbo.size() <= 100
+      && data.departureIso is string && data.departureIso.size() >= 10 && data.departureIso.size() <= 40
+      && data.flightHours is number && data.flightHours > 0 && data.flightHours <= 24
+      && data.seatsAvailable is int && data.seatsAvailable >= 1 && data.seatsAvailable <= 20
+      && data.rangeNm is int && data.rangeNm >= 300 && data.rangeNm <= 9000
+      && data.minRunwayFt is int && data.minRunwayFt >= 1500 && data.minRunwayFt <= 12000
+      && data.emptyLegPriceUsd is number && data.emptyLegPriceUsd >= 500 && data.emptyLegPriceUsd <= 500000
+      && data.standardCharterPriceUsd is number && data.standardCharterPriceUsd >= 1000 && data.standardCharterPriceUsd <= 1000000
+      && data.primaryLegStatus in ['Locked', 'In-Flight', 'Provisional']
+      && data.availabilityStatus in ['Open', 'Hold Placed', 'Dispatched']
+      && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 300
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCharterRequest(data) {
+      return data.keys().hasAll([
+        'legId', 'operatorUid', 'travelerUid', 'travelerName', 'travelerEmail',
+        'passengerCount', 'specialNotes', 'tailNumber', 'routeLabel',
+        'quotedPriceUsd', 'bookingType', 'status', 'tailReleaseCode',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'legId', 'operatorUid', 'travelerUid', 'travelerName', 'travelerEmail',
+        'passengerCount', 'specialNotes', 'tailNumber', 'routeLabel',
+        'quotedPriceUsd', 'bookingType', 'status', 'tailReleaseCode',
+        'createdAt', 'updatedAt'
+      ])
+      && data.legId is string && data.legId.size() >= 1 && data.legId.size() <= 128 && data.legId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.operatorUid is string && data.operatorUid.size() >= 1 && data.operatorUid.size() <= 128 && data.operatorUid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.travelerUid is string && data.travelerUid.size() >= 1 && data.travelerUid.size() <= 128 && data.travelerUid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.travelerName is string && data.travelerName.size() >= 2 && data.travelerName.size() <= 100
+      && data.travelerEmail is string && data.travelerEmail.size() >= 3 && data.travelerEmail.size() <= 120
+      && data.passengerCount is int && data.passengerCount >= 1 && data.passengerCount <= 20
+      && data.specialNotes is string && data.specialNotes.size() <= 500
+      && data.tailNumber is string && data.tailNumber.size() >= 2 && data.tailNumber.size() <= 14 && data.tailNumber.matches('^[A-Z0-9\\-]+$')
+      && data.routeLabel is string && data.routeLabel.size() >= 5 && data.routeLabel.size() <= 60
+      && data.quotedPriceUsd is number && data.quotedPriceUsd >= 500 && data.quotedPriceUsd <= 500000
+      && data.bookingType in ['Full Aircraft', 'Seat Share']
+      && data.status in ['Pending Dispatch', 'Confirmed & Tail Released', 'Declined', 'Cancelled']
+      && data.tailReleaseCode is string && data.tailReleaseCode.size() <= 40
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /empty_legs/{legId} {
+      // Public flight catalog contains zero PII
+      allow get: if isValidId(legId);
+      allow list: if resource.data.availabilityStatus in ['Open', 'Hold Placed', 'Dispatched'];
+
+      allow create: if isVerifiedUser()
+        && isValidId(legId)
+        && isValidEmptyLeg(incoming())
+        && incoming().operatorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(legId)
+        && isValidEmptyLeg(incoming())
+        && incoming().operatorUid == existing().operatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().operatorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'primaryLegStatus', 'availabilityStatus', 'emptyLegPriceUsd', 'seatsAvailable', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(legId)
+        && (existing().operatorUid == request.auth.uid || isAdmin());
+    }
+
+    match /charter_requests/{requestId} {
+      allow get: if isVerifiedUser()
+        && isValidId(requestId)
+        && (
+          existing().travelerUid == request.auth.uid
+          || existing().operatorUid == request.auth.uid
+          || isAdmin()
+        );
+
+      allow list: if isVerifiedUser()
+        && (
+          resource.data.travelerUid == request.auth.uid
+          || resource.data.operatorUid == request.auth.uid
+          || isAdmin()
+        );
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidCharterRequest(incoming())
+        && incoming().travelerUid == request.auth.uid
+        && incoming().status == 'Pending Dispatch'
+        && incoming().tailReleaseCode == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/empty_legs/$(incoming().legId))
+        && get(/databases/$(database)/documents/empty_legs/$(incoming().legId)).data.operatorUid == incoming().operatorUid;
+
+      allow update: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidCharterRequest(incoming())
+        && incoming().legId == existing().legId
+        && incoming().operatorUid == existing().operatorUid
+        && incoming().travelerUid == existing().travelerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().status == 'Pending Dispatch'
+            && (
+              (
+                existing().travelerUid == request.auth.uid
+                && incoming().status == 'Cancelled'
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              )
+              || (
+                existing().operatorUid == request.auth.uid
+                && incoming().status in ['Confirmed & Tail Released', 'Declined']
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'tailReleaseCode', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(requestId)
+        && (existing().travelerUid == request.auth.uid || isAdmin());
+    }
+  }
+}
